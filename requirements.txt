@@ -1,0 +1,31 @@
+# === SPAI Project Inference Requirements ===
+
+# -- Core PyTorch and Math --
+torch>=2.0.0
+torchvision
+numpy<2.0.0
+scipy
+
+# -- Web & Interface --
+fastapi
+uvicorn
+python-multipart
+gradio
+
+# -- Metadata & Forensics --
+exifread
+pyyaml
+yacs
+
+# -- Vision & Augmentation --
+pillow
+albumentations>=1.4.0
+timm>=0.9.0
+
+# -- Analytics, DB & XAI --
+sqlalchemy>=2.0.0
+pandas
+matplotlib
+
+# -- Metrics (training / eval) --
+torchmetrics

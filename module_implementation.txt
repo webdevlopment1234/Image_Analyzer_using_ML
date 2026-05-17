@@ -1,0 +1,74 @@
+SPAI Project - Module Implementation Guide
+
+This document contains a critical analysis of all the modules in the SPAI project, separated into Inference, Training, and Test categories. It provides complete descriptions of the core components along with their important interfaces, classes, and functions.
+
+=========================================
+1. INFERENCE MODULES
+=========================================
+These modules reside primarily in the `/inference` directory and handle the production-ready cascaded inference pipeline, metadata extraction, and user interface.
+
+- Module: `inference.pipeline.InferencePipeline`
+  Description: Central execution orchestrator for the cascaded detection pipeline. Prioritizes lightweight cryptographic and metadata analysis before invoking heavy neural networks to optimize resource utilization.
+  Important Interfaces/Functions:
+    - `__init__(cfg_path, model_path)`: Initializes the pipeline configurations without immediately allocating heavy models into VRAM.
+    - `load_model(target_device)`: Lazily loads the PyTorch model onto the specified device (CPU/CUDA).
+    - `unload_model()`: Unallocates VRAM and triggers garbage collection to free system resources.
+    - `detect(image_path)`: Primary entry point. Returns a dictionary containing the detection verdict, confidence score, and forensic metadata details based on C2PA, EXIF, or ML fallback.
+    - `run_ml_model(image_path)`: Processes the tensor through the Spectral AI-Generated Image Detection neural network.
+
+- Module: `inference.app`
+  Description: The Gradio-based frontend interface designed with a professional, Google Material aesthetics (incorporating moving dotted background). It allows users to upload images and explicitly manage underlying compute hardware.
+  Important Interfaces/Functions:
+    - `analyze_image(image_path)`: Connects UI inputs to the `InferencePipeline.detect()` method and formats probabilities into laymen explanations.
+    - `load_model_btn(device_choice)` / `unload_model_btn()`: Bridge functions to handle manual memory allocation from the UI.
+    - `ui (gr.Blocks)`: Gradio UI definition containing custom CSS, JS, and component layouts.
+
+- Module: `inference.metadata.c2pa_detector`
+  Description: Extracts and validates cryptographic provenance tags using the external binary `c2patool`. Represents Phase 1 of the cascaded pipeline.
+  Important Interfaces/Functions:
+    - `check_c2pa_provenance(image_path)`: Parses extracted JSON manifests to detect known AI injection strings (e.g., "midjourney", "openai"). Returns definitive synthetic verdicts if signatures are found.
+
+- Module: `inference.metadata.exif_detector`
+  Description: Evaluates hardware signatures from raw image headers. Represents Phase 2 of the cascaded pipeline.
+  Important Interfaces/Functions:
+    - `check_exif_provenance(image_path)`: Extracts camera manufacturer and software tags. Returns an authentic verdict if original camera hardware signatures are verified without conflicting digital manipulation tags.
+
+=========================================
+2. TRAINED (CORE ML) & TRAINING MODULES
+=========================================
+These modules form the backbone of the spectral learning algorithm. Training code is compartmentalized in `/development/training`, while the core model architecture resides in `/spai`.
+
+- Module: `spai.models`
+  Description: Contains the architecture definitions for the PyTorch-based neural networks used for spectral analysis of image frequency distributions.
+  Important Interfaces/Functions:
+    - `build_cls_model(config)`: Constructs the self-supervised masked spectral classification model based on YAML configuration constraints.
+
+- Module: `spai.config`
+  Description: Configuration management utilizing `yacs`. Parses structured YAML definitions.
+  Important Interfaces/Functions:
+    - `get_config(args)`: Merges default parameters with user-provided overrides or checkpoint state dicts.
+
+- Module: `spai.data.data_finetune` / `spai.data_utils`
+  Description: Data loader implementations providing extensive transformations and tensor conversions.
+  Important Interfaces/Functions:
+    - `build_transform(is_train, config)`: Returns composed `albumentations` pipelines applied to images before inference or training.
+
+- Module: `development.training.main_mfm` / `development.training.__main__`
+  Description: The execution loop for self-supervised masked frequency modeling. Handles batching, backpropagation, and checkpoint saving.
+
+- Module: `development.training.optimizer` & `development.training.lr_scheduler`
+  Description: Implementations of learning rate schedules and gradient optimizers tuned for spectral image distributions.
+
+- Module: `development.training.tsne`
+  Description: A visualization tool to plot high-dimensional embedding clusters, proving the separation between real and AI-generated latent spaces.
+
+=========================================
+3. TEST MODULES
+=========================================
+These modules ensure structural and algorithmic integrity before models are graduated to inference. Located in `/development/tests`.
+
+- Module: `development.tests.models`
+  Description: Contains unit tests validating that neural network forward passes and spectral transformations maintain expected tensor dimensions.
+
+- Module: `development.tests.data`
+  Description: Verifies that data loaders properly handle corrupted images, incorrect formats, and apply augmentations without fatal runtime crashes.

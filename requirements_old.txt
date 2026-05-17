@@ -1,0 +1,14 @@
+torch>=2.0.0
+torchvision
+fastapi
+uvicorn
+python-multipart
+gradio
+exifread
+numpy<2.0.0
+pillow
+albumentations>=1.4.0
+timm>=0.9.0
+pyyaml
+yacs
+scipy

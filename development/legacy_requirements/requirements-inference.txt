@@ -1,0 +1,16 @@
+torch>=2.0.0
+torchvision
+fastapi
+uvicorn
+python-multipart
+gradio
+exifread
+numpy
+pillow
+# (Also depends on your SPAI model requirements. These are imported from the spai package tree)
+albumentations==1.4.14
+albucore==0.0.16
+timm==0.4.12
+pyyaml
+yacs
+scipy
